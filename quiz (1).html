@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tự nhận diện cảm xúc sau khi dùng mạng xã hội</title>
+  <style>
+    body {
+      font-family: "Segoe UI", sans-serif;
+      background: linear-gradient(180deg, #f6fafb, #e4f7f6);
+      color: #333;
+      margin: 0;
+      padding: 20px;
+    }
+    .container {
+      max-width: 950px;
+      margin: auto;
+      background: white;
+      border-radius: 15px;
+      padding: 30px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    h1 {
+      text-align: center;
+      color: #2b7a78;
+      margin-bottom: 10px;
+    }
+    p {
+      text-align: center;
+      color: #555;
+      font-size: 16px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      font-size: 15px;
+    }
+    th, td {
+      border: 1px solid #cde3e2;
+      padding: 10px;
+      text-align: center;
+    }
+    th {
+      background-color: #def2f1;
+    }
+    tr:nth-child(even) {
+      background-color: #f9fdfc;
+    }
+    .scale-guide {
+      background: #f0fdfa;
+      border-radius: 8px;
+      padding: 10px;
+      margin-top: 10px;
+      font-size: 15px;
+    }
+    .scale-guide span {
+      display: inline-block;
+      margin-right: 20px;
+      color: #17252a;
+    }
+    button {
+      display: block;
+      margin: 25px auto;
+      padding: 12px 25px;
+      background-color: #3aafa9;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover {
+      background-color: #2b7a78;
+    }
+    #result {
+      text-align: center;
+      font-size: 18px;
+      font-weight: bold;
+      margin-top: 20px;
+      color: #17252a;
+      background: #def2f1;
+      padding: 15px;
+      border-radius: 8px;
+    }
+    footer {
+      text-align: center;
+      margin-top: 30px;
+      color: #555;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🧭 Tự nhận diện cảm xúc sau khi dùng mạng xã hội</h1>
+    <p>Hãy chọn mức độ phù hợp nhất với cảm xúc của bạn sau khi sử dụng mạng xã hội.</p>
+
+    <div class="scale-guide">
+      <strong>Thang đo cảm xúc:</strong><br>
+      <span>1️⃣ Không bao giờ</span>
+      <span>2️⃣ Thỉnh thoảng</span>
+      <span>3️⃣ Đôi khi</span>
+      <span>4️⃣ Thường xuyên</span>
+      <span>5️⃣ Rất thường xuyên</span>
+    </div>
+
+    <form id="quizForm">
+      <table>
+        <tr>
+          <th>STT</th>
+          <th>Câu hỏi</th>
+          <th>1<br><small>Không bao giờ</small></th>
+          <th>2<br><small>Thỉnh thoảng</small></th>
+          <th>3<br><small>Đôi khi</small></th>
+          <th>4<br><small>Thường xuyên</small></th>
+          <th>5<br><small>Rất thường xuyên</small></th>
+        </tr>
+        <tbody id="quizBody"></tbody>
+      </table>
+      <button type="button" onclick="calculateScore()">Xem kết quả</button>
+    </form>
+
+    <div id="result"></div>
+  </div>
+
+  <footer>© 2025 Hạnh phúc học đường trong kỷ nguyên số</footer>
+
+  <script>
+    const questions = [
+      "Bạn cảm thấy vui vẻ, thư giãn sau khi dùng mạng xã hội.",
+      "Bạn cảm thấy được truyền cảm hứng, học hỏi được điều mới.",
+      "Bạn thấy tự tin hơn khi chia sẻ hoặc thể hiện bản thân.",
+      "Bạn cảm thấy buồn, cô đơn khi thấy người khác hạnh phúc hơn.",
+      "Bạn thấy lo lắng, áp lực vì so sánh bản thân với người khác.",
+      "Bạn dễ cáu gắt khi xem bình luận, tin tiêu cực.",
+      "Bạn khó rời khỏi mạng xã hội dù cần nghỉ ngơi hoặc học tập.",
+      "Bạn dùng mạng xã hội để giải tỏa stress.",
+      "Bạn dành quá nhiều thời gian online và ít tương tác trực tiếp.",
+      "Bạn cảm thấy bình thường, cân bằng cảm xúc của mình."
+    ];
+
+    const quizBody = document.getElementById("quizBody");
+    questions.forEach((q, i) => {
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td>${i + 1}</td>
+        <td style="text-align:left">${q}</td>
+        ${[1,2,3,4,5].map(n => 
+          `<td><input type="radio" name="q${i}" value="${n}" required></td>`
+        ).join('')}
+      `;
+      quizBody.appendChild(row);
+    });
+
+    function calculateScore() {
+      const form = document.forms["quizForm"];
+      let total = 0;
+      let count = 0;
+      for (let i = 0; i < questions.length; i++) {
+        const val = form[`q${i}`].value;
+        total += parseInt(val);
+        count++;
+      }
+      const avg = total / count;
+      let message = "";
+      if (avg >= 4) {
+        message = "🌞 Cảm xúc của bạn đang tích cực! Hãy tiếp tục sử dụng mạng xã hội một cách có ý thức và lan tỏa năng lượng tốt đẹp nhé!";
+      } else if (avg >= 2.5) {
+        message = "🌿 Cảm xúc của bạn khá cân bằng, đôi lúc có dao động. Hãy duy trì thói quen lành mạnh, nghỉ ngơi hợp lý và chia sẻ cùng bạn bè.";
+      } else {
+        message = "💭 Có vẻ bạn đang chịu tác động cảm xúc tiêu cực từ mạng xã hội. Hãy tham khảo mục 'Học cách ứng phó' hoặc trò chuyện với thầy cô, chuyên gia tâm lý để được hỗ trợ.";
+      }
+      document.getElementById("result").innerHTML = message;
+      window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>
